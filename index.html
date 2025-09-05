@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محول فرانكو ↔ عربي كامل</title>
+  <style>
+    body {font-family: Tahoma, Arial, sans-serif; direction: rtl; background: #f7f8fb; margin: 0; padding: 18px;}
+    .wrap {max-width: 820px; margin: 10px auto;}
+    .card {background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 6px 18px rgba(10,10,20,0.06);}
+    textarea {width: 100%; min-height: 120px; padding: 12px; border: 1px solid #e6edf8; border-radius: 10px; font-size: 16px; resize: vertical;}
+    .controls {display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;}
+    button {padding: 10px 14px; border-radius: 10px; border: 0; background: #0b74df; color: #fff; font-weight: 600; cursor: pointer;}
+    .secondary {background: #eef6ff; color: #0b74df; border: 1px solid rgba(11,116,223,0.12);}
+    .danger {background: #fff5f5; color: #c42b2b; border: 1px solid rgba(196,43,43,0.08);}
+    #output {white-space: pre-wrap; margin-top: 12px; padding: 12px; border-radius: 10px; border: 1px solid #eee; background: #fafcff; min-height: 80px; text-align: right;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🔄 محول فرانكو ↔ عربي</h1>
+      <textarea id="inputText" placeholder="اكتب هنا بالفرانكو أو بالعربي..."></textarea>
+
+      <div class="controls">
+        <button onclick="convertAuto()">تحويل تلقائي</button>
+        <button onclick="toArabic()" class="secondary">تحويل → عربي</button>
+        <button onclick="toFranco()" class="secondary">تحويل → فرانكو</button>
+        <button onclick="clearAll()" class="danger">مسح</button>
+      </div>
+
+      <div id="output"></div>
+
+      <div class="controls" style="margin-top:10px;">
+        <button onclick="copyOutput()">نسخ النتيجة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // فرانكو -> عربي
+    const francoToArabic = {
+      '2': 'ق', '3': 'ع', '5': 'خ', '6': 'ط', '7': 'ح', '8': 'غ', '9': 'ص'
+    };
+
+    const francoCombos = {
+      'sh': 'ش', 'th': 'ث', 'dh': 'ذ', 'ch': 'تش', 'aa': 'آ'
+    };
+
+    // عربي -> فرانكو
+    const arabicToFranco = {
+      'ء':'2','أ':'a','إ':'e','آ':'aa','ا':'a',
+      'ب':'b','ت':'t','ث':'th','ج':'g','ح':'7','خ':'5',
+      'د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh',
+      'ص':'9','ض':'d','ط':'6','ظ':'z','ع':'3','غ':'8',
+      'ف':'f','ق':'2','ك':'k','ل':'l','م':'m','ن':'n',
+      'ه':'h','و':'w','ي':'y'
+    };
+
+    // هل النص يحتوي على عربي؟
+    function hasArabic(text){ return /[\u0600-\u06FF]/.test(text); }
+
+    function toArabic(){
+      let text = document.getElementById('inputText').value || '';
+      if(!text) return setOutput('');
+
+      let t = text.toLowerCase();
+
+      // 1) استبدال التركيبات الطويلة (sh, th, dh...)
+      for (let key in francoCombos) {
+        const re = new RegExp(key, 'g');
+        t = t.replace(re, francoCombos[key]);
+      }
+
+      // 2) استبدال الأرقام
+      t = t.replace(/[2356789]/g, m => francoToArabic[m] || m);
+
+      setOutput(t);
+    }
+
+    function toFranco(){
+      let text = document.getElementById('inputText').value || '';
+      if(!text) return setOutput('');
+
+      let out = '';
+      for(let ch of text){
+        if(arabicToFranco[ch]) out += arabicToFranco[ch];
+        else out += ch;
+      }
+      setOutput(out);
+    }
+
+    function convertAuto(){
+      const text = document.getElementById('inputText').value || '';
+      if(!text){ setOutput(''); return; }
+      if(hasArabic(text)) toFranco();
+      else toArabic();
+    }
+
+    function setOutput(html){ document.getElementById('output').innerText = html; }
+
+    function copyOutput(){
+      const txt = document.getElementById('output').innerText || '';
+      if(!txt) return alert('لا توجد نتيجة للنسخ');
+      navigator.clipboard.writeText(txt).then(()=> alert('تم النسخ'));
+    }
+
+    function clearAll(){ document.getElementById('inputText').value=''; setOutput(''); }
+  </script>
+</body>
+</html>
